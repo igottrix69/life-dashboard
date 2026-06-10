@@ -920,4 +920,124 @@ $('#topbarDate').textContent = new Date().toLocaleDateString('en-AU', {
   weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
 });
 
-renderAll();
+/* ============================================================
+   LOCK SCREEN
+   The PIN hash lives in config.js and is checked client-side —
+   it deters casual visitors; real data never leaves this browser.
+   ============================================================ */
+const LOCK_ON = typeof LOCK_CONFIG !== 'undefined' && LOCK_CONFIG.enabled;
+let lockBuf = '';
+let cooldownTimer = null;
+
+async function sha256(str) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+const deviceTrusted = () => Date.now() < (+localStorage.getItem('cc.trustUntil') || 0);
+const lockActive = () => LOCK_ON && !sessionStorage.getItem('cc.unlocked') && !deviceTrusted();
+
+function lockFails() {
+  try { return JSON.parse(localStorage.getItem('cc.lockFails')) || { n: 0, until: 0 }; }
+  catch { return { n: 0, until: 0 }; }
+}
+
+function lockMsg(text, isError) {
+  const el = $('#lockMsg');
+  el.textContent = text;
+  el.classList.toggle('error', !!isError);
+}
+
+function renderLockDots() {
+  $('#lockDots').innerHTML = Array.from({ length: LOCK_CONFIG.pinLen }, (_, i) =>
+    `<i class="${i < lockBuf.length ? 'on' : ''}"></i>`).join('');
+}
+
+function checkCooldown() {
+  const left = Math.ceil((lockFails().until - Date.now()) / 1000);
+  if (left > 0) {
+    lockMsg(`Too many attempts — try again in ${left}s`, true);
+    if (!cooldownTimer) cooldownTimer = setInterval(() => {
+      if (!checkCooldown()) {
+        clearInterval(cooldownTimer); cooldownTimer = null;
+        lockMsg('Enter your PIN');
+      }
+    }, 1000);
+    return true;
+  }
+  return false;
+}
+
+async function submitPin() {
+  if (checkCooldown()) { lockBuf = ''; renderLockDots(); return; }
+  const hash = await sha256(LOCK_CONFIG.salt + lockBuf);
+  lockBuf = '';
+  if (hash === LOCK_CONFIG.pinHash) {
+    localStorage.removeItem('cc.lockFails');
+    sessionStorage.setItem('cc.unlocked', '1');
+    if ($('#lockRemember').checked) {
+      localStorage.setItem('cc.trustUntil', String(Date.now() + 30 * 86400000));
+    }
+    $('#lockScreen').hidden = true;
+    document.body.classList.remove('locked');
+    renderAll();
+  } else {
+    const f = lockFails();
+    f.n += 1;
+    if (f.n >= 5) { f.until = Date.now() + 30000; f.n = 0; }
+    localStorage.setItem('cc.lockFails', JSON.stringify(f));
+    renderLockDots();
+    const dots = $('#lockDots');
+    dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
+    if (!checkCooldown()) lockMsg('Wrong PIN — try again', true);
+  }
+}
+
+function lockKey(k) {
+  if (k === 'back') { lockBuf = lockBuf.slice(0, -1); renderLockDots(); return; }
+  if (k === 'ok') { if (lockBuf.length >= 4) submitPin(); return; }
+  if (/^\d$/.test(k) && lockBuf.length < LOCK_CONFIG.pinLen) {
+    lockBuf += k;
+    renderLockDots();
+    if (lockBuf.length === LOCK_CONFIG.pinLen) submitPin();
+  }
+}
+
+function showLock() {
+  document.body.classList.add('locked');
+  $('#lockScreen').hidden = false;
+  lockMsg('Enter your PIN');
+  renderLockDots();
+  checkCooldown();
+}
+
+function lockNow() {
+  sessionStorage.removeItem('cc.unlocked');
+  localStorage.removeItem('cc.trustUntil');
+  lockBuf = '';
+  showLock();
+}
+
+$('#lockPad').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) lockKey(b.dataset.key);
+});
+
+document.addEventListener('keydown', e => {
+  if (!document.body.classList.contains('locked')) return;
+  if (e.key >= '0' && e.key <= '9') lockKey(e.key);
+  else if (e.key === 'Backspace') lockKey('back');
+  else if (e.key === 'Enter') lockKey('ok');
+});
+
+$('#navLock').onclick = lockNow;
+$('#btnLockNow').onclick = lockNow;
+$('#btnForgetDevice').onclick = () => {
+  localStorage.removeItem('cc.trustUntil');
+  toast('Device forgotten — PIN required on next visit');
+};
+if (!LOCK_ON) $('#navLock').style.display = 'none';
+
+/* ---------- boot ---------- */
+if (lockActive()) showLock();
+else renderAll();

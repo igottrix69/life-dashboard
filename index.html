@@ -14,6 +14,32 @@
 </head>
 <body>
 
+<!-- ============ LOCK SCREEN ============ -->
+<div class="lock-screen" id="lockScreen" hidden>
+  <div class="lock-box">
+    <div class="brand-logo lock-logo">R</div>
+    <h2 class="lock-title">Command Centre</h2>
+    <p class="lock-sub" id="lockMsg">Enter your PIN</p>
+    <div class="lock-dots" id="lockDots"></div>
+    <div class="lock-pad" id="lockPad">
+      <button data-key="1">1</button>
+      <button data-key="2">2</button>
+      <button data-key="3">3</button>
+      <button data-key="4">4</button>
+      <button data-key="5">5</button>
+      <button data-key="6">6</button>
+      <button data-key="7">7</button>
+      <button data-key="8">8</button>
+      <button data-key="9">9</button>
+      <button data-key="back" class="lock-key-alt">&#9003;</button>
+      <button data-key="0">0</button>
+      <button data-key="ok" class="lock-key-alt">&#10003;</button>
+    </div>
+    <label class="lock-remember"><input type="checkbox" id="lockRemember"> Remember this device for 30 days</label>
+    <p class="lock-hint">Private dashboard. Locked out? The PIN lives in the site code &mdash; ask Claude to reset it.</p>
+  </div>
+</div>
+
 <div class="app">
 
   <!-- ============ SIDEBAR ============ -->
@@ -48,6 +74,10 @@
     </nav>
 
     <div class="sidebar-footer">
+      <button class="nav-item" id="navLock">
+        <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM9 8V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9z"/></svg>
+        <span>Lock</span>
+      </button>
       <button class="nav-item" data-tab="settings">
         <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
         <span>Settings</span>
@@ -325,6 +355,14 @@
           </div>
         </div>
         <div class="card">
+          <div class="card-head"><h2>Security</h2></div>
+          <p class="settings-text">A PIN lock screen protects this site for every visitor, on every device. The PIN is stored in the site code as a hash &mdash; to change it, ask Claude for a new one and redeploy.</p>
+          <div class="settings-actions">
+            <button class="btn btn-primary" id="btnLockNow">Lock Now</button>
+            <button class="btn btn-ghost" id="btnForgetDevice">Forget Trusted Device</button>
+          </div>
+        </div>
+        <div class="card">
           <div class="card-head"><h2>Coming Next</h2></div>
           <ul class="roadmap">
             <li>Auto-import trades from broker CSV</li>
@@ -352,6 +390,7 @@
 
 <div class="toast-stack" id="toastStack"></div>
 
+<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
