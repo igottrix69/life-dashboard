@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#060709">
+<meta name="description" content="Personal business command centre — trading, 4x4 hire, marketing agency.">
+<title>Command Centre</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231b88ff'/%3E%3Ctext x='50' y='70' font-size='58' font-weight='800' font-family='Arial' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">R</div>
+      <div class="brand-text">
+        <span class="brand-name">Command Centre</span>
+        <span class="brand-sub">Ron &middot; Managing Director</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-tab="overview">
+        <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        <span>Overview</span>
+      </button>
+      <button class="nav-item" data-tab="trading">
+        <svg viewBox="0 0 24 24"><path d="M3.5 18.5l6-6 4 4L22 7.92 20.59 6.5l-7.09 8-4-4L2 18l1.5.5z"/></svg>
+        <span>Trading</span>
+      </button>
+      <button class="nav-item" data-tab="transport">
+        <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+        <span>4x4 Hire</span>
+        <span class="nav-badge" id="badgeTransport"></span>
+      </button>
+      <button class="nav-item" data-tab="agency">
+        <svg viewBox="0 0 24 24"><path d="M12 2L1 9l11 7 9-5.73V17h2V9L12 2zM5 13.18v4L12 21l7-3.82v-4L12 17.18 5 13.18z"/></svg>
+        <span>Agency</span>
+        <span class="nav-badge" id="badgeAgency"></span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="nav-item" data-tab="settings">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <span>Settings</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Overview</h1>
+        <p class="topbar-date" id="topbarDate"></p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" id="btnQuickTrade">+ Log Trade</button>
+        <button class="btn btn-ghost" id="btnQuickBooking">+ Booking</button>
+        <button class="btn btn-primary" id="btnQuickProject">+ Project</button>
+      </div>
+    </header>
+
+    <!-- ===== OVERVIEW TAB ===== -->
+    <section class="tab active" id="tab-overview">
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-hero">
+          <span class="kpi-label">Total Income &middot; This Month</span>
+          <span class="kpi-value" id="kpiTotalMonth">$0</span>
+          <span class="kpi-delta" id="kpiTotalDelta"></span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Trading P&amp;L</span>
+          <span class="kpi-value" id="kpiTradingMonth">$0</span>
+          <span class="kpi-stream">FX + Stocks &middot; MTD</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">4x4 Hire Revenue</span>
+          <span class="kpi-value" id="kpiTransportMonth">$0</span>
+          <span class="kpi-stream" id="kpiUtilSummary">Utilisation —</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Agency Revenue</span>
+          <span class="kpi-value" id="kpiAgencyMonth">$0</span>
+          <span class="kpi-stream" id="kpiPipelineSummary">Pipeline —</span>
+        </div>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-head">
+            <h2>Income Streams &middot; 2026</h2>
+            <div class="legend">
+              <span class="legend-item"><i style="background:#1b88ff"></i>Trading</span>
+              <span class="legend-item"><i style="background:#22c55e"></i>4x4 Hire</span>
+              <span class="legend-item"><i style="background:#a855f7"></i>Agency</span>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartIncome"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Action Centre</h2>
+            <span class="pill pill-blue" id="actionCount">0</span>
+          </div>
+          <div class="action-list" id="actionCentre"></div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-head"><h2>Income Split &middot; MTD</h2></div>
+          <div class="chart-wrap chart-sm"><canvas id="chartSplit"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Money Owed To You</h2></div>
+          <div class="mini-list" id="owedList"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>This Week</h2></div>
+          <div class="mini-list" id="weekList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TRADING TAB ===== -->
+    <section class="tab" id="tab-trading">
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-hero">
+          <span class="kpi-label">Total P&amp;L &middot; All Time</span>
+          <span class="kpi-value" id="tKpiTotal">$0</span>
+          <span class="kpi-delta" id="tKpiMonth"></span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Win Rate</span>
+          <span class="kpi-value" id="tKpiWinRate">—</span>
+          <span class="kpi-stream" id="tKpiWL">—</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Profit Factor</span>
+          <span class="kpi-value" id="tKpiPF">—</span>
+          <span class="kpi-stream">Gross win / gross loss</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Best / Worst Trade</span>
+          <span class="kpi-value kpi-value-sm" id="tKpiBest">—</span>
+          <span class="kpi-stream" id="tKpiWorst">—</span>
+        </div>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-head">
+            <h2>Equity Curve</h2>
+            <div class="seg" id="equityFilter">
+              <button class="seg-btn active" data-market="all">All</button>
+              <button class="seg-btn" data-market="FX">FX</button>
+              <button class="seg-btn" data-market="Stock">Stocks</button>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartEquity"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>P&amp;L by Market &middot; MTD</h2></div>
+          <div class="chart-wrap chart-sm"><canvas id="chartMarket"></canvas></div>
+          <div class="split-stats" id="marketStats"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Trade Journal</h2>
+          <button class="btn btn-primary btn-sm" id="btnAddTrade">+ Log Trade</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="tradesTable">
+            <thead>
+              <tr><th>Date</th><th>Market</th><th>Symbol</th><th>Direction</th><th class="ta-r">P&amp;L</th><th>Notes</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TRANSPORT TAB ===== -->
+    <section class="tab" id="tab-transport">
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-hero">
+          <span class="kpi-label">Revenue &middot; This Month</span>
+          <span class="kpi-value" id="vKpiRevenue">$0</span>
+          <span class="kpi-delta" id="vKpiDelta"></span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Fleet Utilisation</span>
+          <span class="kpi-value" id="vKpiUtil">—</span>
+          <span class="kpi-stream" id="vKpiUtilDetail">—</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Bookings &middot; Next 14 Days</span>
+          <span class="kpi-value" id="vKpiBookings">0</span>
+          <span class="kpi-stream" id="vKpiBookingValue">—</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Needs Your Sign-off</span>
+          <span class="kpi-value" id="vKpiActions">0</span>
+          <span class="kpi-stream">Open decisions</span>
+        </div>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-head">
+            <h2>Fleet Status</h2>
+            <button class="btn btn-ghost btn-sm" id="btnAddVehicle">+ Vehicle</button>
+          </div>
+          <div class="fleet-grid" id="fleetGrid"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>MD Decisions</h2>
+            <button class="btn btn-ghost btn-sm" id="btnAddAction">+ Add</button>
+          </div>
+          <div class="action-list" id="mdActions"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Upcoming Bookings</h2>
+          <button class="btn btn-primary btn-sm" id="btnAddBooking">+ New Booking</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="bookingsTable">
+            <thead>
+              <tr><th>Customer</th><th>Vehicle</th><th>Pick-up</th><th>Return</th><th class="ta-r">Value</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== AGENCY TAB ===== -->
+    <section class="tab" id="tab-agency">
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-hero">
+          <span class="kpi-label">Revenue &middot; This Month</span>
+          <span class="kpi-value" id="aKpiRevenue">$0</span>
+          <span class="kpi-delta" id="aKpiDelta"></span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Pipeline Value</span>
+          <span class="kpi-value" id="aKpiPipeline">$0</span>
+          <span class="kpi-stream" id="aKpiLeads">—</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Active Projects</span>
+          <span class="kpi-value" id="aKpiActive">0</span>
+          <span class="kpi-stream" id="aKpiReview">—</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Due This Week</span>
+          <span class="kpi-value" id="aKpiDue">0</span>
+          <span class="kpi-stream">Client deliverables</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Project Board</h2>
+          <div class="card-head-right">
+            <span class="hint">Drag cards between columns</span>
+            <button class="btn btn-primary btn-sm" id="btnAddProject">+ New Project</button>
+          </div>
+        </div>
+        <div class="kanban" id="kanban">
+          <div class="kanban-col" data-stage="lead">
+            <div class="kanban-col-head"><span class="dot dot-blue"></span>Leads <span class="kanban-count"></span><span class="kanban-value"></span></div>
+            <div class="kanban-cards"></div>
+          </div>
+          <div class="kanban-col" data-stage="progress">
+            <div class="kanban-col-head"><span class="dot dot-amber"></span>In Progress <span class="kanban-count"></span><span class="kanban-value"></span></div>
+            <div class="kanban-cards"></div>
+          </div>
+          <div class="kanban-col" data-stage="review">
+            <div class="kanban-col-head"><span class="dot dot-purple"></span>Client Review <span class="kanban-count"></span><span class="kanban-value"></span></div>
+            <div class="kanban-cards"></div>
+          </div>
+          <div class="kanban-col" data-stage="done">
+            <div class="kanban-col-head"><span class="dot dot-green"></span>Completed <span class="kanban-count"></span><span class="kanban-value"></span></div>
+            <div class="kanban-cards"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS TAB ===== -->
+    <section class="tab" id="tab-settings">
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-head"><h2>Your Data</h2></div>
+          <p class="settings-text">Everything is saved automatically in this browser (localStorage). Export a backup before clearing browser data or switching devices.</p>
+          <div class="settings-actions">
+            <button class="btn btn-primary" id="btnExport">Export Backup (JSON)</button>
+            <label class="btn btn-ghost" for="importFile">Import Backup</label>
+            <input type="file" id="importFile" accept=".json" hidden>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Sample Data</h2></div>
+          <p class="settings-text">This first draft is seeded with realistic sample data so you can feel how it works. When you're ready to start fresh with your real numbers, wipe it here.</p>
+          <div class="settings-actions">
+            <button class="btn btn-danger" id="btnClearData">Clear All &amp; Start Fresh</button>
+            <button class="btn btn-ghost" id="btnReseed">Restore Sample Data</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Coming Next</h2></div>
+          <ul class="roadmap">
+            <li>Auto-import trades from broker CSV</li>
+            <li>Feed from your ASX scanner output</li>
+            <li>Live FX / stock price tickers</li>
+            <li>Invoice tracking &amp; reminders</li>
+            <li>Multi-device sync (hosted database)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox">
+    <div class="modal-head">
+      <h3 id="modalTitle">Title</h3>
+      <button class="modal-close" id="modalClose">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
